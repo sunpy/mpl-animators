@@ -35,7 +35,11 @@ jobs:
       - checkout
       - run: *skip-check
       - run: *merge-check
-      - run: pip install --user -U tox tox-pypi-filter
+      - run: |
+          pip install --user -U tox tox-pypi-filter pip
+          # only the oldestdeps env needs uv; tox-uv would become the default
+          # runner for every env and uv ignores PIP_EXTRA_INDEX_URL (devdeps)
+          if [[ "$TOXENV" == *oldestdeps ]]; then pip install --user -U tox-uv; fi
       - run: tox -v
       - run:
           name: Running codecov
@@ -70,7 +74,11 @@ jobs:
       - run: git config --global user.email "sunpy@circleci" && git config --global user.name "SunPy Circle CI"
       - run: git clone git@github.com:sunpy/sunpy-figure-tests.git --depth 1 -b mpl-animators-${CIRCLE_BRANCH} ~/sunpy-figure-tests/
       # Generate Reference images
-      - run: pip install --user -U tox tox-pypi-filter
+      - run: |
+          pip install --user -U tox tox-pypi-filter pip
+          # only the oldestdeps env needs uv; tox-uv would become the default
+          # runner for every env and uv ignores PIP_EXTRA_INDEX_URL (devdeps)
+          if [[ "$TOXENV" == *oldestdeps ]]; then pip install --user -U tox-uv; fi
       - run: rm -rf /home/circleci/sunpy-figure-tests/figures/$TOXENV/*
       - run: tox -v -- --mpl-generate-path=/home/circleci/sunpy-figure-tests/figures/$TOXENV | tee toxlog
       - run: |
